@@ -173,9 +173,6 @@ struct ReviewView: View {
                     .overlay { if isTop { dragHint } }
                     .gesture(TapGesture(count: 2).onEnded { openZoom(asset) },
                              including: canZoom ? .all : .subviews)
-                    .simultaneousGesture(MagnifyGesture().onChanged { value in
-                        if value.magnification > 1.15 { openZoom(asset) }
-                    }, including: canZoom ? .all : .subviews)
                     .accessibilityAction(named: Text("Zoom")) {
                         if canZoom { openZoom(asset) }
                     }
@@ -191,6 +188,11 @@ struct ReviewView: View {
         .frame(maxHeight: .infinity)
         .contentShape(Rectangle())
         .gesture(swipeGesture)
+        // Must sit on the same level as the swipe: on the card itself, the pinch would take
+        // precedence and hold back the swipe (and its hint) until the finger is lifted.
+        .simultaneousGesture(MagnifyGesture().onChanged { value in
+            if value.magnification > 1.15 { openZoom(top) }
+        })
     }
 
     private func zoomButton(_ asset: PHAsset) -> some View {
